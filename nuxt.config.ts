@@ -1,12 +1,12 @@
-import tailwindcss from "@tailwindcss/vite";
-
 export default defineNuxtConfig({
   compatibilityDate: "2026-01-01",
   telemetry: false,
   devtools: { enabled: false },
   css: ["~/assets/css/main.css"],
-  vite: {
-    plugins: [tailwindcss()],
+  postcss: {
+    plugins: {
+      "@tailwindcss/postcss": {},
+    },
   },
   routeRules: {
     "/": { prerender: true },

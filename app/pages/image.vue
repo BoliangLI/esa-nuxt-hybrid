@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import staticArchitecture from "~/assets/images/static-architecture.png";
 
+const { t } = useLocale();
+
 useHead({
-  title: "Image Optimization · ESA Nuxt Hybrid Rendering Template",
+  title: computed(() => t("image.pageTitle")),
 });
 
 const remoteImageUrl =
@@ -12,17 +14,24 @@ const staticImageSrc = new URL(staticArchitecture, "http://localhost").pathname;
 const publicImageSrc = "/images/public-horizon.png";
 
 interface TelemetryState {
-  natural: string;
+  status: "loading" | "loaded" | "failed";
+  dimensions: string;
   url: string;
 }
 
-const telemetry = reactive<Record<string, TelemetryState>>({
-  remote: { natural: "Loading...", url: "--" },
-  static: { natural: "Loading...", url: "--" },
-  relative: { natural: "Loading...", url: "--" },
+const telemetry = reactive<Record<"remote" | "static" | "relative", TelemetryState>>({
+  remote: { status: "loading", dimensions: "", url: "--" },
+  static: { status: "loading", dimensions: "", url: "--" },
+  relative: { status: "loading", dimensions: "", url: "--" },
 });
 
-function readImage(key: string, el: HTMLImageElement | null) {
+function formatDecoded(state: TelemetryState) {
+  if (state.status === "loaded") return state.dimensions;
+  if (state.status === "failed") return t("image.telemetry.failed");
+  return t("image.telemetry.loading");
+}
+
+function readImage(key: "remote" | "static" | "relative", el: HTMLImageElement | null) {
   if (!el) return;
   const raw = el.currentSrc || el.getAttribute("src") || "";
   let display = raw;
@@ -35,14 +44,15 @@ function readImage(key: string, el: HTMLImageElement | null) {
     // Keep raw string
   }
   telemetry[key] = {
-    natural:
-      el.naturalWidth > 0 ? `${el.naturalWidth} × ${el.naturalHeight}px` : "Failed",
+    status: el.naturalWidth > 0 ? "loaded" : "failed",
+    dimensions:
+      el.naturalWidth > 0 ? `${el.naturalWidth} × ${el.naturalHeight}px` : "",
     url: display,
   };
 }
 
 function inspectAll() {
-  const pairs: Array<[string, string]> = [
+  const pairs: Array<["remote" | "static" | "relative", string]> = [
     ["remote", "img-remote"],
     ["static", "img-static"],
     ["relative", "img-relative"],
@@ -69,33 +79,31 @@ onMounted(() => {
     <header class="border-t-2 border-[var(--ink)] pt-5">
       <div class="flex flex-wrap items-center gap-2">
         <span class="rounded-xs border border-sky-200 bg-sky-50 px-2 py-0.5 font-mono text-[11px] font-medium text-sky-800">
-          IMAGE · @nuxt/image
+          {{ t("image.badge") }}
         </span>
         <span class="font-mono text-xs text-[var(--ink-muted)]">
-          Endpoint: /_ipx (IPX / ESA Gateway)
+          {{ t("image.endpoint") }}
         </span>
       </div>
       <h1 class="mt-3 text-2xl font-semibold tracking-tight text-[var(--ink)]">
-        Image Optimization
+        {{ t("image.heading") }}
       </h1>
       <p class="mt-2 max-w-2xl text-sm leading-relaxed text-[var(--ink-secondary)]">
-        Demonstrates
+        {{ t("image.desc.part1") }}
         <code class="rounded-xs bg-[var(--surface-subtle)] px-1 py-0.5 text-xs">
           &lt;NuxtImg&gt;
         </code>
-        resizing and WebP transcoding through
+        {{ t("image.desc.part2") }}
         <code class="rounded-xs bg-[var(--surface-subtle)] px-1 py-0.5 text-xs">
           /_ipx
         </code>
-        across remote HTTPS images, static ES imports from
+        {{ t("image.desc.part3") }}
         <code class="rounded-xs bg-[var(--surface-subtle)] px-1 py-0.5 text-xs">
           app/assets/
-        </code>
-        , and relative paths from
+        </code>{{ t("image.desc.part4") }}
         <code class="rounded-xs bg-[var(--surface-subtle)] px-1 py-0.5 text-xs">
           public/
-        </code>
-        .
+        </code>{{ t("image.desc.part5") }}
       </p>
     </header>
 
@@ -103,22 +111,22 @@ onMounted(() => {
       <article class="flex flex-col rounded-sm border border-[var(--border)] bg-[var(--surface)] p-4">
         <div class="flex items-center justify-between gap-2">
           <span class="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
-            01 · Remote Image
+            {{ t("image.card1.title") }}
           </span>
           <span class="rounded-xs border border-[var(--border)] bg-[var(--bg)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--ink-secondary)]">
             image.domains
           </span>
         </div>
         <p class="mt-2 text-xs leading-relaxed text-[var(--ink-secondary)]">
-          External HTTPS PNG (1004 × 986) authorized via
-          <code class="font-mono">image.domains</code>, resized to 502 × 493 WebP (q=75)
-          through <code class="font-mono">/_ipx</code>.
+          {{ t("image.card1.desc1") }}
+          <code class="font-mono">image.domains</code>{{ t("image.card1.desc2") }}
+          <code class="font-mono">/_ipx</code>{{ t("image.card1.desc3") }}
         </p>
         <div class="mt-3 overflow-hidden rounded-xs border border-[var(--border)] bg-[var(--bg)] aspect-[16/10]">
           <NuxtImg
             id="img-remote"
             :src="remoteImageUrl"
-            alt="Remote PNG image optimized by Nuxt Image"
+            :alt="t('image.card1.alt')"
             width="502"
             height="493"
             format="webp"
@@ -129,11 +137,11 @@ onMounted(() => {
         <div class="mt-auto pt-3">
           <div class="space-y-1.5 rounded-xs border border-[var(--border)] bg-[var(--bg)] px-3 py-2.5 font-mono text-[11px]">
             <div class="flex items-start justify-between gap-2">
-              <span class="shrink-0 text-[var(--ink-muted)]">Decoded</span>
-              <span class="text-[var(--ink)]">{{ telemetry.remote.natural }}</span>
+              <span class="shrink-0 text-[var(--ink-muted)]">{{ t("image.telemetry.decoded") }}</span>
+              <span class="text-[var(--ink)]">{{ formatDecoded(telemetry.remote) }}</span>
             </div>
             <div class="flex items-start justify-between gap-2">
-              <span class="shrink-0 text-[var(--ink-muted)]">Resolved URL</span>
+              <span class="shrink-0 text-[var(--ink-muted)]">{{ t("image.telemetry.resolvedUrl") }}</span>
               <a
                 :href="telemetry.remote.url"
                 target="_blank"
@@ -151,23 +159,24 @@ onMounted(() => {
       <article class="flex flex-col rounded-sm border border-[var(--border)] bg-[var(--surface)] p-4">
         <div class="flex items-center justify-between gap-2">
           <span class="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
-            02 · Static Import
+            {{ t("image.card2.title") }}
           </span>
           <span class="rounded-xs border border-[var(--border)] bg-[var(--bg)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--ink-secondary)]">
             app/assets/
           </span>
         </div>
         <p class="mt-2 text-xs leading-relaxed text-[var(--ink-secondary)]">
-          Imported from
-          <code class="font-mono">~/assets/images/static-architecture.png</code> (1280 ×
-          800), fingerprinted under <code class="font-mono">/_nuxt/</code> and transcoded to
-          640 × 400 WebP.
+          {{ t("image.card2.desc1") }}
+          <code class="font-mono">~/assets/images/static-architecture.png</code>
+          {{ t("image.card2.desc2") }}
+          <code class="font-mono">/_nuxt/</code>
+          {{ t("image.card2.desc3") }}
         </p>
         <div class="mt-3 overflow-hidden rounded-xs border border-[var(--border)] bg-[var(--bg)] aspect-[16/10]">
           <NuxtImg
             id="img-static"
             :src="staticImageSrc"
-            alt="Statically imported architectural study optimized by Nuxt Image"
+            :alt="t('image.card2.alt')"
             width="640"
             height="400"
             format="webp"
@@ -178,11 +187,11 @@ onMounted(() => {
         <div class="mt-auto pt-3">
           <div class="space-y-1.5 rounded-xs border border-[var(--border)] bg-[var(--bg)] px-3 py-2.5 font-mono text-[11px]">
             <div class="flex items-start justify-between gap-2">
-              <span class="shrink-0 text-[var(--ink-muted)]">Decoded</span>
-              <span class="text-[var(--ink)]">{{ telemetry.static.natural }}</span>
+              <span class="shrink-0 text-[var(--ink-muted)]">{{ t("image.telemetry.decoded") }}</span>
+              <span class="text-[var(--ink)]">{{ formatDecoded(telemetry.static) }}</span>
             </div>
             <div class="flex items-start justify-between gap-2">
-              <span class="shrink-0 text-[var(--ink-muted)]">Resolved URL</span>
+              <span class="shrink-0 text-[var(--ink-muted)]">{{ t("image.telemetry.resolvedUrl") }}</span>
               <a
                 :href="telemetry.static.url"
                 target="_blank"
@@ -200,22 +209,23 @@ onMounted(() => {
       <article class="flex flex-col rounded-sm border border-[var(--border)] bg-[var(--surface)] p-4">
         <div class="flex items-center justify-between gap-2">
           <span class="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
-            03 · Relative Path
+            {{ t("image.card3.title") }}
           </span>
           <span class="rounded-xs border border-[var(--border)] bg-[var(--bg)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--ink-secondary)]">
             public/
           </span>
         </div>
         <p class="mt-2 text-xs leading-relaxed text-[var(--ink-secondary)]">
-          Referenced via site-relative path
-          <code class="font-mono">/images/public-horizon.png</code> (1280 × 800) and
-          optimized to 640 × 400 WebP (q=75) through <code class="font-mono">/_ipx</code>.
+          {{ t("image.card3.desc1") }}
+          <code class="font-mono">/images/public-horizon.png</code>
+          {{ t("image.card3.desc2") }}
+          <code class="font-mono">/_ipx</code>{{ t("image.card3.desc3") }}
         </p>
         <div class="mt-3 overflow-hidden rounded-xs border border-[var(--border)] bg-[var(--bg)] aspect-[16/10]">
           <NuxtImg
             id="img-relative"
             :src="publicImageSrc"
-            alt="Public relative path horizon study optimized by Nuxt Image"
+            :alt="t('image.card3.alt')"
             width="640"
             height="400"
             format="webp"
@@ -226,11 +236,11 @@ onMounted(() => {
         <div class="mt-auto pt-3">
           <div class="space-y-1.5 rounded-xs border border-[var(--border)] bg-[var(--bg)] px-3 py-2.5 font-mono text-[11px]">
             <div class="flex items-start justify-between gap-2">
-              <span class="shrink-0 text-[var(--ink-muted)]">Decoded</span>
-              <span class="text-[var(--ink)]">{{ telemetry.relative.natural }}</span>
+              <span class="shrink-0 text-[var(--ink-muted)]">{{ t("image.telemetry.decoded") }}</span>
+              <span class="text-[var(--ink)]">{{ formatDecoded(telemetry.relative) }}</span>
             </div>
             <div class="flex items-start justify-between gap-2">
-              <span class="shrink-0 text-[var(--ink-muted)]">Resolved URL</span>
+              <span class="shrink-0 text-[var(--ink-muted)]">{{ t("image.telemetry.resolvedUrl") }}</span>
               <a
                 :href="telemetry.relative.url"
                 target="_blank"
@@ -248,36 +258,36 @@ onMounted(() => {
 
     <section class="rounded-sm border border-[var(--border)] bg-[var(--surface)] p-5">
       <h2 class="m-0 text-xs font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
-        Optimization Matrix
+        {{ t("image.matrix.heading") }}
       </h2>
       <div class="mt-3 overflow-x-auto">
         <table class="w-full border-collapse text-left text-xs">
           <thead>
             <tr class="border-b border-[var(--border)] text-[11px] uppercase tracking-wider text-[var(--ink-muted)]">
-              <th class="py-2 pr-4">Source Type</th>
-              <th class="py-2 pr-4">Input</th>
-              <th class="py-2 pr-4">Endpoint</th>
-              <th class="py-2">Notes</th>
+              <th class="py-2 pr-4">{{ t("image.matrix.col.sourceType") }}</th>
+              <th class="py-2 pr-4">{{ t("image.matrix.col.input") }}</th>
+              <th class="py-2 pr-4">{{ t("image.matrix.col.endpoint") }}</th>
+              <th class="py-2">{{ t("image.matrix.col.notes") }}</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-[var(--border)] text-[var(--ink-secondary)]">
             <tr>
-              <td class="py-2.5 pr-4 font-medium text-[var(--ink)]">Remote URL</td>
+              <td class="py-2.5 pr-4 font-medium text-[var(--ink)]">{{ t("image.matrix.row1.type") }}</td>
               <td class="py-2.5 pr-4 font-mono">zos.alipayobjects.com/...</td>
               <td class="py-2.5 pr-4 font-mono">/_ipx</td>
-              <td class="py-2.5">Authorized by image.domains, transcoded to WebP</td>
+              <td class="py-2.5">{{ t("image.matrix.row1.notes") }}</td>
             </tr>
             <tr>
-              <td class="py-2.5 pr-4 font-medium text-[var(--ink)]">Static Import</td>
+              <td class="py-2.5 pr-4 font-medium text-[var(--ink)]">{{ t("image.matrix.row2.type") }}</td>
               <td class="py-2.5 pr-4 font-mono">~/assets/images/static-architecture.png</td>
               <td class="py-2.5 pr-4 font-mono">/_ipx</td>
-              <td class="py-2.5">Hashed /_nuxt asset passed as site-relative path</td>
+              <td class="py-2.5">{{ t("image.matrix.row2.notes") }}</td>
             </tr>
             <tr>
-              <td class="py-2.5 pr-4 font-medium text-[var(--ink)]">Relative Path</td>
+              <td class="py-2.5 pr-4 font-medium text-[var(--ink)]">{{ t("image.matrix.row3.type") }}</td>
               <td class="py-2.5 pr-4 font-mono">/images/public-horizon.png</td>
               <td class="py-2.5 pr-4 font-mono">/_ipx</td>
-              <td class="py-2.5">Served from public/ and resized on demand</td>
+              <td class="py-2.5">{{ t("image.matrix.row3.notes") }}</td>
             </tr>
           </tbody>
         </table>

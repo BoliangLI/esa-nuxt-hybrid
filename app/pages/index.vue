@@ -1,68 +1,71 @@
 <script setup lang="ts">
+import type { MessageKey } from "~/i18n/messages";
+
+const { t } = useLocale();
+
 useHead({
-  title: "ESA Nuxt Hybrid Rendering Template",
+  title: computed(() => t("overview.pageTitle")),
 });
 
 const { data: buildInfo } = await useAsyncData("overview-build", async () => ({
   builtAt: new Date().toISOString(),
 }));
 
-const routes = [
+const routes: Array<{
+  path: string;
+  modeKey: MessageKey;
+  badgeClass: string;
+  directive: string;
+  summaryKey: MessageKey;
+}> = [
   {
     path: "/ssg",
-    mode: "SSG",
+    modeKey: "overview.route.ssg.mode",
     badgeClass: "bg-slate-100 text-slate-700 border-slate-200",
     directive: "routeRules: { prerender: true }",
-    summary:
-      "Pre-rendered statically at build time with extracted payload JSON.",
+    summaryKey: "overview.route.ssg.summary",
   },
   {
     path: "/isr",
-    mode: "ISR",
+    modeKey: "overview.route.isr.mode",
     badgeClass: "bg-amber-50 text-amber-800 border-amber-200",
     directive: "routeRules: { isr: 10 }",
-    summary:
-      "Cached by Nitro/CDN and automatically regenerated on the first request after 10 seconds.",
+    summaryKey: "overview.route.isr.summary",
   },
   {
     path: "/ssr",
-    mode: "SSR",
+    modeKey: "overview.route.ssr.mode",
     badgeClass: "bg-teal-50 text-teal-800 border-teal-200",
     directive: "routeRules: { ssr: true }",
-    summary:
-      "Rendered on the server on every request with header and query parameter inspection.",
+    summaryKey: "overview.route.ssr.summary",
   },
   {
     path: "/streaming",
-    mode: "Streaming",
+    modeKey: "overview.route.streaming.mode",
     badgeClass: "bg-emerald-50 text-emerald-800 border-emerald-200",
     directive: "Nitro sendStream (NDJSON)",
-    summary:
-      "Immediate SSR shell paired with a live staggered ReadableStream from Nitro.",
+    summaryKey: "overview.route.streaming.summary",
   },
   {
     path: "/image",
-    mode: "Image",
+    modeKey: "overview.route.image.mode",
     badgeClass: "bg-sky-50 text-sky-800 border-sky-200",
     directive: "@nuxt/image (/_ipx)",
-    summary:
-      "Tests WebP resizing and quality optimization for remote URLs, static imports, and public paths.",
+    summaryKey: "overview.route.image.summary",
   },
   {
     path: "/api-demo",
-    mode: "API Routes",
+    modeKey: "overview.route.api.mode",
     badgeClass: "bg-zinc-100 text-zinc-800 border-zinc-200",
     directive: "server/api/*.ts",
-    summary:
-      "Interactive bench for GET /api/time and POST /api/echo with latency and SHA-256 verification.",
+    summaryKey: "overview.route.api.summary",
   },
   {
     path: "/csr",
-    mode: "CSR + Cookie",
+    modeKey: "overview.route.csr.mode",
     badgeClass: "bg-cyan-50 text-cyan-800 border-cyan-200",
     directive: "routeRules: { ssr: false }",
-    summary:
-      "Nuxt hybrid client-only SPA route using reactive useCookie persistence and browser telemetry.",
+    summaryKey: "overview.route.csr.summary",
   },
 ];
 
@@ -75,7 +78,7 @@ interface ProbeResult {
 
 const probe = ref<ProbeResult | null>(null);
 const probeLoading = ref(false);
-const probeError = ref<string | null>(null);
+const probeError = ref<{ message?: string } | null>(null);
 
 async function runProbe() {
   probeLoading.value = true;
@@ -94,7 +97,9 @@ async function runProbe() {
       latencyMs: Math.round(performance.now() - start),
     };
   } catch (err) {
-    probeError.value = err instanceof Error ? err.message : "Request failed";
+    probeError.value = {
+      message: err instanceof Error ? err.message : undefined,
+    };
   } finally {
     probeLoading.value = false;
   }
@@ -105,23 +110,21 @@ async function runProbe() {
   <div class="space-y-10">
     <section class="border-t-2 border-[var(--ink)] pt-6">
       <div class="flex flex-wrap items-center gap-2 font-mono text-xs text-[var(--ink-muted)]">
-        <span>ALIBABA CLOUD ESA PAGES</span>
+        <span>{{ t("overview.eyebrow.brand") }}</span>
         <span aria-hidden="true">/</span>
-        <span>HYBRID RENDERING REFERENCE</span>
+        <span>{{ t("overview.eyebrow.tag") }}</span>
       </div>
       <h1 class="mt-3 text-2xl font-semibold tracking-tight text-[var(--ink)] sm:text-3xl">
-        ESA Nuxt Hybrid Rendering Template
+        {{ t("overview.heading") }}
       </h1>
       <p class="mt-3 max-w-2xl text-sm leading-relaxed text-[var(--ink-secondary)]">
-        A hybrid rendering workbench built with Nuxt 4 and Nitro
-        <code class="rounded-xs bg-[var(--surface-subtle)] px-1 py-0.5 text-xs">routeRules</code>.
-        Each route isolates a distinct rendering mode—prerendered SSG, 10-second ISR,
-        dynamic SSR, chunked Nitro streaming, server APIs, and client-only SPA routing.
+        {{ t("overview.intro.beforeCode") }}
+        <code class="rounded-xs bg-[var(--surface-subtle)] px-1 py-0.5 text-xs">routeRules</code>{{ t("overview.intro.afterCode") }}
       </p>
       <div class="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-[var(--border)] pt-4 font-mono text-xs text-[var(--ink-muted)]">
-        <span>Index Mode: Static (Prerendered)</span>
-        <span>Built UTC: {{ buildInfo?.builtAt }}</span>
-        <span>Framework: Nuxt 4.7 · Nitro · Vue 3.5</span>
+        <span>{{ t("overview.meta.indexMode") }}</span>
+        <span>{{ t("overview.meta.builtUtc", { time: buildInfo?.builtAt ?? "" }) }}</span>
+        <span>{{ t("overview.meta.framework") }}</span>
       </div>
     </section>
 
@@ -131,10 +134,10 @@ async function runProbe() {
           id="matrix-heading"
           class="m-0 text-xs font-semibold uppercase tracking-wider text-[var(--ink-muted)]"
         >
-          Route Matrix
+          {{ t("overview.matrix.heading") }}
         </h2>
         <span class="font-mono text-xs text-[var(--ink-muted)]">
-          {{ routes.length }} routes configured
+          {{ t("overview.matrix.count", { count: routes.length }) }}
         </span>
       </div>
 
@@ -143,11 +146,11 @@ async function runProbe() {
           <table class="w-full border-collapse text-left text-sm">
             <thead>
               <tr class="border-b border-[var(--border)] bg-[var(--surface-subtle)] text-[11px] font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
-                <th class="px-4 py-3">Route</th>
-                <th class="px-4 py-3">Mode</th>
-                <th class="px-4 py-3">Configuration</th>
-                <th class="px-4 py-3">Behavior</th>
-                <th class="px-4 py-3 text-right">Inspect</th>
+                <th class="px-4 py-3">{{ t("overview.matrix.col.route") }}</th>
+                <th class="px-4 py-3">{{ t("overview.matrix.col.mode") }}</th>
+                <th class="px-4 py-3">{{ t("overview.matrix.col.config") }}</th>
+                <th class="px-4 py-3">{{ t("overview.matrix.col.behavior") }}</th>
+                <th class="px-4 py-3 text-right">{{ t("overview.matrix.col.inspect") }}</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-[var(--border)]">
@@ -164,21 +167,21 @@ async function runProbe() {
                     class="inline-block rounded-xs border px-2 py-0.5 font-mono text-[11px] font-medium"
                     :class="item.badgeClass"
                   >
-                    {{ item.mode }}
+                    {{ t(item.modeKey) }}
                   </span>
                 </td>
                 <td class="whitespace-nowrap px-4 py-3.5 font-mono text-xs text-[var(--ink-secondary)]">
                   {{ item.directive }}
                 </td>
                 <td class="px-4 py-3.5 text-xs leading-relaxed text-[var(--ink-secondary)]">
-                  {{ item.summary }}
+                  {{ t(item.summaryKey) }}
                 </td>
                 <td class="whitespace-nowrap px-4 py-3.5 text-right">
                   <NuxtLink
                     :to="item.path"
                     class="font-mono text-xs font-medium text-[var(--accent)] no-underline hover:text-[var(--accent-hover)] hover:underline"
                   >
-                    Open →
+                    {{ t("overview.matrix.open") }}
                   </NuxtLink>
                 </td>
               </tr>
@@ -192,13 +195,13 @@ async function runProbe() {
       <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h2 class="m-0 text-sm font-semibold text-[var(--ink)]">
-            Live Runtime Probe
+            {{ t("overview.probe.heading") }}
           </h2>
           <p class="mt-1 mb-0 text-xs text-[var(--ink-secondary)]">
-            Verify Nitro server endpoint execution against
+            {{ t("overview.probe.descBefore") }}
             <code class="rounded-xs bg-[var(--surface-subtle)] px-1 py-0.5 text-[11px]">
               GET /api/time
-            </code>.
+            </code>{{ t("overview.probe.descAfter") }}
           </p>
         </div>
         <button
@@ -207,12 +210,16 @@ async function runProbe() {
           class="inline-flex cursor-pointer items-center justify-center rounded-sm bg-[var(--accent)] px-3.5 py-2 text-xs font-medium text-white transition-colors hover:bg-[var(--accent-hover)] disabled:opacity-60"
           @click="runProbe"
         >
-          {{ probeLoading ? "Requesting..." : "Ping /api/time" }}
+          {{ probeLoading ? t("overview.probe.buttonLoading") : t("overview.probe.buttonIdle") }}
         </button>
       </div>
 
       <p v-if="probeError" class="mt-3 mb-0 font-mono text-xs text-red-700">
-        Error: {{ probeError }}
+        {{
+          t("overview.probe.errorPrefix", {
+            message: probeError.message || t("overview.probe.errorFallback"),
+          })
+        }}
       </p>
 
       <dl
@@ -221,7 +228,7 @@ async function runProbe() {
       >
         <div>
           <dt class="text-[11px] uppercase tracking-wider text-[var(--ink-muted)]">
-            Server UTC
+            {{ t("overview.probe.serverUtc") }}
           </dt>
           <dd class="m-0 mt-1 font-mono text-xs text-[var(--ink)]">
             {{ probe.timestamp }}
@@ -229,7 +236,7 @@ async function runProbe() {
         </div>
         <div>
           <dt class="text-[11px] uppercase tracking-wider text-[var(--ink-muted)]">
-            Request ID
+            {{ t("overview.probe.requestId") }}
           </dt>
           <dd class="m-0 mt-1 font-mono text-xs text-[var(--ink)]">
             {{ probe.requestId }}
@@ -237,7 +244,7 @@ async function runProbe() {
         </div>
         <div>
           <dt class="text-[11px] uppercase tracking-wider text-[var(--ink-muted)]">
-            Runtime
+            {{ t("overview.probe.runtime") }}
           </dt>
           <dd class="m-0 mt-1 font-mono text-xs text-[var(--ink)]">
             {{ probe.runtime }}
@@ -245,7 +252,7 @@ async function runProbe() {
         </div>
         <div>
           <dt class="text-[11px] uppercase tracking-wider text-[var(--ink-muted)]">
-            Round Trip
+            {{ t("overview.probe.roundTrip") }}
           </dt>
           <dd class="m-0 mt-1 font-mono text-xs font-semibold text-[var(--accent)]">
             {{ probe.latencyMs }} ms

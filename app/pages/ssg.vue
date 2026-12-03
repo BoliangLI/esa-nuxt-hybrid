@@ -1,6 +1,10 @@
 <script setup lang="ts">
+import type { MessageKey } from "~/i18n/messages";
+
+const { t } = useLocale();
+
 useHead({
-  title: "SSG · ESA Nuxt Hybrid Rendering Template",
+  title: computed(() => t("ssg.pageTitle")),
 });
 
 const { data } = await useAsyncData("ssg-snapshot", async () => {
@@ -11,21 +15,26 @@ const { data } = await useAsyncData("ssg-snapshot", async () => {
   };
 });
 
-const profiles = [
+const profiles: Array<{
+  layerKey: MessageKey;
+  rule?: string;
+  ruleKey?: MessageKey;
+  noteKey: MessageKey;
+}> = [
   {
-    layer: "Prerendered Document",
+    layerKey: "ssg.details.doc.layer",
     rule: "'/ssg': { prerender: true }",
-    note: "Generated during nuxt build as static HTML plus extracted _payload.json.",
+    noteKey: "ssg.details.doc.note",
   },
   {
-    layer: "Client Navigation",
-    rule: "Payload hydration",
-    note: "Subsequent SPA navigations read the static payload without calling the server.",
+    layerKey: "ssg.details.nav.layer",
+    ruleKey: "ssg.details.nav.rule",
+    noteKey: "ssg.details.nav.note",
   },
   {
-    layer: "Asset Caching",
+    layerKey: "ssg.details.asset.layer",
     rule: "/_nuxt/* immutable",
-    note: "Fingerprinted chunks served straight from ESA edge storage.",
+    noteKey: "ssg.details.asset.note",
   },
 ];
 </script>
@@ -42,18 +51,17 @@ const profiles = [
         </span>
       </div>
       <h1 class="mt-3 text-2xl font-semibold tracking-tight text-[var(--ink)]">
-        Static Site Generation
+        {{ t("ssg.heading") }}
       </h1>
       <p class="mt-2 max-w-2xl text-sm leading-relaxed text-[var(--ink-secondary)]">
-        Pre-rendered by Nitro at build time. In production, reloading this page keeps the
-        generated timestamp fixed while the browser clock below counts elapsed time.
+        {{ t("ssg.desc") }}
       </p>
     </header>
 
     <section class="grid gap-4 sm:grid-cols-3">
       <div class="rounded-sm border border-[var(--border)] bg-[var(--surface)] p-4">
         <div class="text-[11px] uppercase tracking-wider text-[var(--ink-muted)]">
-          Generated At (UTC)
+          {{ t("ssg.card.generatedAt") }}
         </div>
         <div class="mt-1.5 font-mono text-sm font-semibold text-[var(--ink)]">
           {{ data?.generatedAt }}
@@ -61,7 +69,7 @@ const profiles = [
       </div>
       <div class="rounded-sm border border-[var(--border)] bg-[var(--surface)] p-4">
         <div class="text-[11px] uppercase tracking-wider text-[var(--ink-muted)]">
-          Build Token
+          {{ t("ssg.card.buildToken") }}
         </div>
         <div class="mt-1.5 font-mono text-sm font-semibold text-[var(--ink)]">
           {{ data?.buildToken }}
@@ -69,10 +77,10 @@ const profiles = [
       </div>
       <div class="rounded-sm border border-[var(--border)] bg-[var(--surface)] p-4">
         <div class="text-[11px] uppercase tracking-wider text-[var(--ink-muted)]">
-          Server Execution
+          {{ t("ssg.card.serverExecution") }}
         </div>
         <div class="mt-1.5 font-mono text-sm font-semibold text-[var(--ink)]">
-          Build time only
+          {{ t("ssg.card.serverExecutionValue") }}
         </div>
       </div>
     </section>
@@ -82,23 +90,23 @@ const profiles = [
     <section class="rounded-sm border border-[var(--border)] bg-[var(--surface)]">
       <div class="border-b border-[var(--border)] px-5 py-3">
         <h2 class="m-0 text-xs font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
-          Nitro Prerendering Details
+          {{ t("ssg.details.heading") }}
         </h2>
       </div>
       <div class="divide-y divide-[var(--border)]">
         <div
           v-for="item in profiles"
-          :key="item.layer"
+          :key="item.layerKey"
           class="grid gap-2 px-5 py-3.5 sm:grid-cols-12 sm:items-center"
         >
           <div class="text-xs font-semibold text-[var(--ink)] sm:col-span-3">
-            {{ item.layer }}
+            {{ t(item.layerKey) }}
           </div>
           <div class="font-mono text-xs text-[var(--accent)] sm:col-span-4">
-            {{ item.rule }}
+            {{ item.ruleKey ? t(item.ruleKey) : item.rule }}
           </div>
           <div class="text-xs text-[var(--ink-secondary)] sm:col-span-5">
-            {{ item.note }}
+            {{ t(item.noteKey) }}
           </div>
         </div>
       </div>

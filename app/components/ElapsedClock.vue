@@ -4,6 +4,8 @@ const props = defineProps<{
   revalidateSeconds?: number;
 }>();
 
+const { t } = useLocale();
+
 const now = ref<number | null>(null);
 let timer: ReturnType<typeof setInterval> | null = null;
 
@@ -42,29 +44,29 @@ const isStale = computed(
   <div class="rounded-sm border border-[var(--border)] bg-[var(--surface)] p-5">
     <div class="flex flex-wrap items-baseline justify-between gap-2">
       <span class="text-xs font-medium uppercase tracking-wider text-[var(--ink-muted)]">
-        Browser Clock vs. Server Snapshot
+        {{ t("clock.title") }}
       </span>
       <span class="font-mono text-xs text-[var(--ink-secondary)]">
-        {{ now ? new Date(now).toISOString() : "Synchronizing..." }}
+        {{ now ? new Date(now).toISOString() : t("clock.syncing") }}
       </span>
     </div>
 
     <div class="mt-3 flex flex-wrap items-baseline gap-x-6 gap-y-2">
       <div>
-        <div class="text-xs text-[var(--ink-muted)]">Age of rendered HTML</div>
+        <div class="text-xs text-[var(--ink-muted)]">{{ t("clock.ageLabel") }}</div>
         <div class="mt-0.5 font-mono text-xl font-semibold text-[var(--ink)]">
           {{ elapsedSec !== null ? `${elapsedSec}s` : "--" }}
         </div>
       </div>
 
       <div v-if="revalidateSeconds !== undefined">
-        <div class="text-xs text-[var(--ink-muted)]">Revalidation Window</div>
+        <div class="text-xs text-[var(--ink-muted)]">{{ t("clock.windowLabel") }}</div>
         <div class="mt-0.5 font-mono text-sm font-medium text-[var(--ink)]">
           <template v-if="elapsedSec !== null">
             {{
               isStale
-                ? `Expired (${elapsedSec}s / ${revalidateSeconds}s) — reload to regenerate`
-                : `Fresh (${elapsedSec}s / ${revalidateSeconds}s)`
+                ? t("clock.expired", { elapsed: elapsedSec, total: revalidateSeconds })
+                : t("clock.fresh", { elapsed: elapsedSec, total: revalidateSeconds })
             }}
           </template>
           <template v-else>{{ revalidateSeconds }}s</template>

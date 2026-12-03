@@ -1,6 +1,8 @@
 <script setup lang="ts">
+const { t } = useLocale();
+
 useHead({
-  title: "SSR · ESA Nuxt Hybrid Rendering Template",
+  title: computed(() => t("ssr.pageTitle")),
 });
 
 const route = useRoute();
@@ -24,10 +26,10 @@ const { data } = await useAsyncData(
     return {
       renderedAt: new Date().toISOString(),
       requestId: crypto.randomUUID().slice(0, 8),
-      runtime: import.meta.server ? `Node ${process.version}` : "Client transition",
+      runtime: import.meta.server ? `Node ${process.version}` : null,
       headers: headerKeys.map((name) => ({
         name,
-        value: reqHeaders[name] ?? "(not present)",
+        value: reqHeaders[name] ?? null,
       })),
     };
   }
@@ -53,20 +55,18 @@ const queryEntries = computed(() =>
         </span>
       </div>
       <h1 class="mt-3 text-2xl font-semibold tracking-tight text-[var(--ink)]">
-        Server-Side Rendering
+        {{ t("ssr.heading") }}
       </h1>
       <p class="mt-2 max-w-2xl text-sm leading-relaxed text-[var(--ink-secondary)]">
-        Rendered dynamically on every full request via Nuxt SSR and
-        <code class="rounded-xs bg-[var(--surface-subtle)] px-1 py-0.5 text-xs">useRequestHeaders()</code>.
-        Perform a hard reload to verify that the Request ID, timestamp, and incoming headers
-        update per request.
+        {{ t("ssr.desc.beforeCode") }}
+        <code class="rounded-xs bg-[var(--surface-subtle)] px-1 py-0.5 text-xs">useRequestHeaders()</code>{{ t("ssr.desc.afterCode") }}
       </p>
     </header>
 
     <section class="grid gap-4 sm:grid-cols-3">
       <div class="rounded-sm border border-[var(--border)] bg-[var(--surface)] p-4">
         <div class="text-[11px] uppercase tracking-wider text-[var(--ink-muted)]">
-          Rendered At (UTC)
+          {{ t("ssr.card.renderedAt") }}
         </div>
         <div class="mt-1.5 font-mono text-sm font-semibold text-[var(--ink)]">
           {{ data?.renderedAt }}
@@ -74,7 +74,7 @@ const queryEntries = computed(() =>
       </div>
       <div class="rounded-sm border border-[var(--border)] bg-[var(--surface)] p-4">
         <div class="text-[11px] uppercase tracking-wider text-[var(--ink-muted)]">
-          Request ID
+          {{ t("ssr.card.requestId") }}
         </div>
         <div class="mt-1.5 font-mono text-sm font-semibold text-[var(--accent)]">
           {{ data?.requestId }}
@@ -82,10 +82,10 @@ const queryEntries = computed(() =>
       </div>
       <div class="rounded-sm border border-[var(--border)] bg-[var(--surface)] p-4">
         <div class="text-[11px] uppercase tracking-wider text-[var(--ink-muted)]">
-          Render Context
+          {{ t("ssr.card.renderContext") }}
         </div>
         <div class="mt-1.5 font-mono text-sm font-semibold text-[var(--ink)]">
-          {{ data?.runtime }}
+          {{ data?.runtime ?? t("ssr.runtime.clientTransition") }}
         </div>
       </div>
     </section>
@@ -93,7 +93,7 @@ const queryEntries = computed(() =>
     <section class="rounded-sm border border-[var(--border)] bg-[var(--surface)] p-5">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <h2 class="m-0 text-xs font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
-          Query Parameter Reflection
+          {{ t("ssr.query.heading") }}
         </h2>
         <div class="flex flex-wrap gap-2 font-mono text-xs">
           <a
@@ -112,14 +112,14 @@ const queryEntries = computed(() =>
             href="/ssr"
             class="rounded-xs border border-[var(--border)] px-2.5 py-1 text-[var(--ink-muted)] no-underline hover:text-[var(--ink)]"
           >
-            Reset
+            {{ t("ssr.query.reset") }}
           </a>
         </div>
       </div>
 
       <div class="mt-4 rounded-xs border border-[var(--border)] bg-[var(--bg)] p-3 font-mono text-xs">
         <span v-if="queryEntries.length === 0" class="text-[var(--ink-muted)]">
-          No query parameters supplied. Click a preset above or append ?key=value to the URL.
+          {{ t("ssr.query.empty") }}
         </span>
         <dl v-else class="m-0 grid gap-2 sm:grid-cols-2">
           <div v-for="entry in queryEntries" :key="entry.key" class="flex gap-2">
@@ -133,7 +133,7 @@ const queryEntries = computed(() =>
     <section class="rounded-sm border border-[var(--border)] bg-[var(--surface)]">
       <div class="border-b border-[var(--border)] px-5 py-3">
         <h2 class="m-0 text-xs font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
-          Incoming Request Headers
+          {{ t("ssr.headers.heading") }}
         </h2>
       </div>
       <div class="divide-y divide-[var(--border)]">
@@ -146,7 +146,7 @@ const queryEntries = computed(() =>
             {{ header.name }}
           </div>
           <div class="break-all font-mono text-xs text-[var(--ink)] sm:col-span-9">
-            {{ header.value }}
+            {{ header.value ?? t("ssr.headers.notPresent") }}
           </div>
         </div>
       </div>

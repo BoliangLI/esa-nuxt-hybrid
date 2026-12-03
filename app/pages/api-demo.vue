@@ -1,6 +1,8 @@
 <script setup lang="ts">
+const { t } = useLocale();
+
 useHead({
-  title: "API · ESA Nuxt Hybrid Rendering Template",
+  title: computed(() => t("api.pageTitle")),
 });
 
 interface ResponseRecord {
@@ -11,6 +13,7 @@ interface ResponseRecord {
   latencyMs: number;
   headers: Record<string, string>;
   body: string;
+  isNetworkError?: boolean;
   at: string;
 }
 
@@ -83,7 +86,8 @@ async function executeRequest(method: "GET" | "POST") {
       status: 0,
       latencyMs: Math.round(performance.now() - start),
       headers: {},
-      body: err instanceof Error ? err.message : "Network error",
+      body: err instanceof Error ? err.message : "",
+      isNetworkError: !(err instanceof Error && err.message),
       at: new Date().toISOString().slice(11, 19),
     };
     active.value = record;
@@ -98,19 +102,19 @@ async function executeRequest(method: "GET" | "POST") {
     <header class="border-t-2 border-[var(--ink)] pt-5">
       <div class="flex flex-wrap items-center gap-2">
         <span class="rounded-xs border border-zinc-200 bg-zinc-100 px-2 py-0.5 font-mono text-[11px] font-medium text-zinc-800">
-          Nitro API Routes
+          {{ t("api.badge") }}
         </span>
         <span class="font-mono text-xs text-[var(--ink-muted)]">
           server/api/time.get.ts · server/api/echo.post.ts
         </span>
       </div>
       <h1 class="mt-3 text-2xl font-semibold tracking-tight text-[var(--ink)]">
-        Nitro Server API Endpoints
+        {{ t("api.heading") }}
       </h1>
       <p class="mt-2 max-w-2xl text-sm leading-relaxed text-[var(--ink-secondary)]">
-        Invoke live Nitro server routes directly from the browser. Observe custom
-        <code class="font-mono text-xs">routeRules</code> headers, round-trip latency, and
-        server-side SHA-256 payload hashing.
+        {{ t("api.desc.beforeCode") }}
+        <code class="font-mono text-xs">routeRules</code>
+        {{ t("api.desc.afterCode") }}
       </p>
     </header>
 
@@ -121,17 +125,16 @@ async function executeRequest(method: "GET" | "POST") {
             GET /api/time
           </span>
           <span class="font-mono text-[11px] text-[var(--ink-muted)]">
-            Query Inspection
+            {{ t("api.get.subtitle") }}
           </span>
         </div>
         <p class="mt-2 text-xs leading-relaxed text-[var(--ink-secondary)]">
-          Returns live server UTC time, unix milliseconds, Node version, and a fresh
-          per-request identifier.
+          {{ t("api.get.desc") }}
         </p>
 
         <label class="mt-4 block">
           <span class="text-[11px] font-medium uppercase tracking-wider text-[var(--ink-muted)]">
-            label query parameter
+            {{ t("api.get.inputLabel") }}
           </span>
           <input
             v-model="label"
@@ -146,7 +149,7 @@ async function executeRequest(method: "GET" | "POST") {
           class="mt-4 inline-flex cursor-pointer items-center rounded-sm bg-[var(--ink)] px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-neutral-800 disabled:opacity-60"
           @click="executeRequest('GET')"
         >
-          {{ busy === "GET" ? "Sending..." : "Send GET Request" }}
+          {{ busy === "GET" ? t("api.buttonSending") : t("api.get.buttonIdle") }}
         </button>
       </div>
 
@@ -156,17 +159,16 @@ async function executeRequest(method: "GET" | "POST") {
             POST /api/echo
           </span>
           <span class="font-mono text-[11px] text-[var(--ink-muted)]">
-            JSON + SHA-256 Digest
+            {{ t("api.post.subtitle") }}
           </span>
         </div>
         <p class="mt-2 text-xs leading-relaxed text-[var(--ink-secondary)]">
-          Validates JSON on the server, computes a Web Crypto SHA-256 digest, and echoes
-          the normalized payload.
+          {{ t("api.post.desc") }}
         </p>
 
         <label class="mt-4 block">
           <span class="text-[11px] font-medium uppercase tracking-wider text-[var(--ink-muted)]">
-            JSON request body
+            {{ t("api.post.inputLabel") }}
           </span>
           <textarea
             v-model="echoPayload"
@@ -181,7 +183,7 @@ async function executeRequest(method: "GET" | "POST") {
           class="mt-3 inline-flex cursor-pointer items-center rounded-sm bg-[var(--accent)] px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-[var(--accent-hover)] disabled:opacity-60"
           @click="executeRequest('POST')"
         >
-          {{ busy === "POST" ? "Sending..." : "Send POST Request" }}
+          {{ busy === "POST" ? t("api.buttonSending") : t("api.post.buttonIdle") }}
         </button>
       </div>
     </div>
@@ -189,7 +191,7 @@ async function executeRequest(method: "GET" | "POST") {
     <section class="rounded-sm border border-[var(--border)] bg-[var(--surface)]">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] px-5 py-3">
         <h2 class="m-0 text-xs font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
-          Response Inspector
+          {{ t("api.inspector.heading") }}
         </h2>
         <div v-if="active" class="flex flex-wrap items-center gap-3 font-mono text-xs">
           <span
@@ -218,10 +220,10 @@ async function executeRequest(method: "GET" | "POST") {
             </dd>
           </div>
         </dl>
-        <pre class="m-0 overflow-x-auto rounded-xs border border-[var(--border)] bg-[var(--bg)] p-4 font-mono text-xs leading-relaxed text-[var(--ink)]">{{ active.body }}</pre>
+        <pre class="m-0 overflow-x-auto rounded-xs border border-[var(--border)] bg-[var(--bg)] p-4 font-mono text-xs leading-relaxed text-[var(--ink)]">{{ active.isNetworkError ? t("api.inspector.networkError") : active.body }}</pre>
       </div>
       <div v-else class="px-5 py-8 text-center font-mono text-xs text-[var(--ink-muted)]">
-        Send a GET or POST request above to inspect the live Nitro response.
+        {{ t("api.inspector.empty") }}
       </div>
     </section>
 
@@ -231,7 +233,7 @@ async function executeRequest(method: "GET" | "POST") {
     >
       <div class="border-b border-[var(--border)] px-5 py-3">
         <h2 class="m-0 text-xs font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
-          Recent Calls
+          {{ t("api.history.heading") }}
         </h2>
       </div>
       <div class="divide-y divide-[var(--border)]">

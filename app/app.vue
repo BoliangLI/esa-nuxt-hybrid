@@ -1,15 +1,22 @@
 <script setup lang="ts">
-const route = useRoute();
+import type { MessageKey } from "~/i18n/messages";
 
-const navItems = [
-  { to: "/", label: "Overview" },
-  { to: "/ssg", label: "SSG" },
-  { to: "/isr", label: "ISR" },
-  { to: "/ssr", label: "SSR" },
-  { to: "/streaming", label: "Streaming" },
-  { to: "/image", label: "Image" },
-  { to: "/api-demo", label: "API" },
-  { to: "/csr", label: "CSR / Cookie" },
+const route = useRoute();
+const { locale, setLocale, initLocale, t } = useLocale();
+
+onMounted(() => {
+  initLocale();
+});
+
+const navItems: Array<{ to: string; labelKey: MessageKey }> = [
+  { to: "/", labelKey: "app.nav.overview" },
+  { to: "/ssg", labelKey: "app.nav.ssg" },
+  { to: "/isr", labelKey: "app.nav.isr" },
+  { to: "/ssr", labelKey: "app.nav.ssr" },
+  { to: "/streaming", labelKey: "app.nav.streaming" },
+  { to: "/image", labelKey: "app.nav.image" },
+  { to: "/api-demo", labelKey: "app.nav.api" },
+  { to: "/csr", labelKey: "app.nav.csr" },
 ];
 </script>
 
@@ -17,7 +24,7 @@ const navItems = [
   <div class="min-h-screen flex flex-col">
     <header class="sticky top-0 z-30 border-b border-[var(--border)] bg-[var(--bg)]/95 backdrop-blur-xs">
       <div class="mx-auto flex h-14 max-w-5xl items-center justify-between gap-4 px-5 sm:px-8">
-        <div class="flex items-center gap-3 min-w-0">
+        <div class="flex items-center gap-3 min-w-0 shrink-0">
           <NuxtLink
             to="/"
             class="flex items-center gap-2.5 text-sm font-semibold tracking-tight text-[var(--ink)] no-underline"
@@ -25,28 +32,63 @@ const navItems = [
             <span class="inline-flex h-6 w-6 items-center justify-center rounded-sm bg-[var(--ink)] font-mono text-[11px] font-bold text-white">
               ESA
             </span>
-            <span class="truncate">Nuxt Hybrid</span>
+            <span class="truncate">{{ t("app.brand") }}</span>
           </NuxtLink>
           <span class="hidden whitespace-nowrap rounded-sm border border-[var(--border)] bg-[var(--surface)] px-1.5 py-0.5 font-mono text-[11px] text-[var(--ink-muted)] md:inline-block">
             Nuxt 4.7
           </span>
         </div>
 
-        <nav aria-label="Primary" class="flex items-center gap-1 overflow-x-auto">
-          <NuxtLink
-            v-for="item in navItems"
-            :key="item.to"
-            :to="item.to"
-            class="whitespace-nowrap rounded-sm px-2.5 py-1.5 text-xs font-medium no-underline transition-colors"
-            :class="
-              route.path === item.to
-                ? 'bg-[var(--ink)] text-white'
-                : 'text-[var(--ink-secondary)] hover:bg-[var(--surface-subtle)] hover:text-[var(--ink)]'
-            "
+        <div class="flex min-w-0 items-center gap-2.5">
+          <nav :aria-label="t('app.nav.ariaLabel')" class="flex items-center gap-1 overflow-x-auto">
+            <NuxtLink
+              v-for="item in navItems"
+              :key="item.to"
+              :to="item.to"
+              class="whitespace-nowrap rounded-sm px-2.5 py-1.5 text-xs font-medium no-underline transition-colors"
+              :class="
+                route.path === item.to
+                  ? 'bg-[var(--ink)] text-white'
+                  : 'text-[var(--ink-secondary)] hover:bg-[var(--surface-subtle)] hover:text-[var(--ink)]'
+              "
+            >
+              {{ t(item.labelKey) }}
+            </NuxtLink>
+          </nav>
+
+          <div
+            role="group"
+            :aria-label="t('app.lang.ariaLabel')"
+            class="inline-flex shrink-0 items-center rounded-sm border border-[var(--border)] bg-[var(--surface)] p-0.5 font-mono text-[11px]"
           >
-            {{ item.label }}
-          </NuxtLink>
-        </nav>
+            <button
+              type="button"
+              :aria-pressed="locale === 'en'"
+              class="cursor-pointer rounded-xs px-2 py-0.5 transition-colors"
+              :class="
+                locale === 'en'
+                  ? 'bg-[var(--ink)] text-white'
+                  : 'text-[var(--ink-secondary)] hover:text-[var(--ink)]'
+              "
+              @click="setLocale('en')"
+            >
+              EN
+            </button>
+            <button
+              type="button"
+              :aria-pressed="locale === 'zh'"
+              class="cursor-pointer rounded-xs px-2 py-0.5 transition-colors"
+              :class="
+                locale === 'zh'
+                  ? 'bg-[var(--ink)] text-white'
+                  : 'text-[var(--ink-secondary)] hover:text-[var(--ink)]'
+              "
+              @click="setLocale('zh')"
+            >
+              中文
+            </button>
+          </div>
+        </div>
       </div>
     </header>
 
@@ -57,10 +99,10 @@ const navItems = [
     <footer class="border-t border-[var(--border)] bg-[var(--surface)]">
       <div class="mx-auto flex max-w-5xl flex-col gap-2 px-5 py-5 text-xs text-[var(--ink-muted)] sm:flex-row sm:items-center sm:justify-between sm:px-8">
         <p class="m-0">
-          ESA Nuxt Hybrid Rendering Template · Alibaba Cloud ESA Pages
+          {{ t("app.footer.title") }}
         </p>
         <p class="m-0 font-mono">
-          Nuxt 4 · Nitro routeRules · Vue 3.5
+          {{ t("app.footer.stack") }}
         </p>
       </div>
     </footer>

@@ -1,6 +1,10 @@
 <script setup lang="ts">
+import type { MessageKey } from "~/i18n/messages";
+
+const { t } = useLocale();
+
 useHead({
-  title: "Streaming · ESA Nuxt Hybrid Rendering Template",
+  title: computed(() => t("streaming.pageTitle")),
 });
 
 interface StreamChunk {
@@ -16,15 +20,45 @@ const { data: shell } = await useAsyncData("streaming-shell", async () => ({
   shellRenderedAt: new Date().toISOString(),
 }));
 
-const expectedStages = [
-  { stageNumber: "01", title: "Streamed Chunk #1", expectedMs: 300 },
-  { stageNumber: "02", title: "Streamed Chunk #2", expectedMs: 900 },
-  { stageNumber: "03", title: "Streamed Chunk #3", expectedMs: 1600 },
+const expectedStages: Array<{
+  stageNumber: string;
+  titleKey: MessageKey;
+  expectedMs: number;
+}> = [
+  { stageNumber: "01", titleKey: "streaming.stage.01", expectedMs: 300 },
+  { stageNumber: "02", titleKey: "streaming.stage.02", expectedMs: 900 },
+  { stageNumber: "03", titleKey: "streaming.stage.03", expectedMs: 1600 },
 ];
+
+const rowLabelKeys: Record<string, MessageKey> = {
+  Transport: "streaming.row.label.transport",
+  "Simulated Delay": "streaming.row.label.simulatedDelay",
+  "Server Runtime": "streaming.row.label.serverRuntime",
+  Engine: "streaming.row.label.engine",
+  "Cumulative Target": "streaming.row.label.cumulativeTarget",
+  Progress: "streaming.row.label.progress",
+  "Buffering Header": "streaming.row.label.bufferingHeader",
+};
+
+const rowValueKeys: Record<string, MessageKey> = {
+  "Chunked ReadableStream (NDJSON)": "streaming.row.value.ndjson",
+  "2 / 3 chunks": "streaming.row.value.progress2",
+  "3 / 3 chunks": "streaming.row.value.progress3",
+};
+
+function translateRowLabel(label: string) {
+  const key = rowLabelKeys[label];
+  return key ? t(key) : label;
+}
+
+function translateRowValue(value: string) {
+  const key = rowValueKeys[value];
+  return key ? t(key) : value;
+}
 
 const chunks = ref<Record<string, StreamChunk>>({});
 const streaming = ref(false);
-const errorMessage = ref<string | null>(null);
+const errorState = ref<{ message?: string } | null>(null);
 const streamRequestId = ref<string | null>(null);
 let activeController: AbortController | null = null;
 
@@ -34,7 +68,7 @@ async function startStream() {
   activeController = controller;
 
   chunks.value = {};
-  errorMessage.value = null;
+  errorState.value = null;
   streamRequestId.value = null;
   streaming.value = true;
 
@@ -69,7 +103,9 @@ async function startStream() {
     if (err instanceof DOMException && err.name === "AbortError") {
       return;
     }
-    errorMessage.value = err instanceof Error ? err.message : "Stream interrupted";
+    errorState.value = {
+      message: err instanceof Error ? err.message : undefined,
+    };
   } finally {
     if (activeController === controller) {
       streaming.value = false;
@@ -92,7 +128,7 @@ onUnmounted(() => {
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-2">
           <span class="rounded-xs border border-emerald-200 bg-emerald-50 px-2 py-0.5 font-mono text-[11px] font-medium text-emerald-800">
-            HTTP Chunked Streaming
+            {{ t("streaming.badge") }}
           </span>
           <span class="font-mono text-xs text-[var(--ink-muted)]">
             GET /api/stream · Nitro sendStream(ReadableStream)
@@ -105,28 +141,30 @@ onUnmounted(() => {
           class="inline-flex cursor-pointer items-center rounded-sm bg-[var(--accent)] px-3.5 py-1.5 text-xs font-medium text-white transition-colors hover:bg-[var(--accent-hover)] disabled:opacity-60"
           @click="startStream"
         >
-          {{ streaming ? "Streaming..." : "Replay Stream" }}
+          {{ streaming ? t("streaming.buttonStreaming") : t("streaming.buttonReplay") }}
         </button>
       </div>
 
       <h1 class="mt-3 text-2xl font-semibold tracking-tight text-[var(--ink)]">
-        Progressive Chunked Streaming
+        {{ t("streaming.heading") }}
       </h1>
       <p class="mt-2 max-w-2xl text-sm leading-relaxed text-[var(--ink-secondary)]">
-        The SSR document shell rendered immediately at
+        {{ t("streaming.desc.beforeTime") }}
         <code class="rounded-xs bg-[var(--surface-subtle)] px-1 py-0.5 font-mono text-xs">
           {{ shell?.shellRenderedAt }}
-        </code>.
-        Nitro streams three NDJSON chunks over a single unbuffered HTTP response at
-        300 ms, 900 ms, and 1600 ms.
+        </code>{{ t("streaming.desc.afterTime") }}
         <span v-if="streamRequestId" class="font-mono text-xs text-[var(--ink-muted)]">
-          (Stream ID: {{ streamRequestId }})
+          {{ t("streaming.streamId", { id: streamRequestId }) }}
         </span>
       </p>
     </header>
 
-    <p v-if="errorMessage" class="rounded-sm border border-red-200 bg-red-50 px-4 py-3 font-mono text-xs text-red-700">
-      Stream error: {{ errorMessage }}
+    <p v-if="errorState" class="rounded-sm border border-red-200 bg-red-50 px-4 py-3 font-mono text-xs text-red-700">
+      {{
+        t("streaming.errorBanner", {
+          message: errorState.message || t("streaming.errorFallback"),
+        })
+      }}
     </p>
 
     <div class="space-y-4">
@@ -141,29 +179,29 @@ onUnmounted(() => {
                 {{ stage.stageNumber }}
               </span>
               <h2 class="m-0 text-sm font-semibold text-[var(--ink)]">
-                {{ chunks[stage.stageNumber].title }}
+                {{ t(stage.titleKey) }}
               </h2>
             </div>
             <div class="flex items-center gap-3 font-mono text-xs">
               <span class="text-[var(--ink-muted)]">
-                {{ chunks[stage.stageNumber].completedAt }}
+                {{ chunks[stage.stageNumber]?.completedAt }}
               </span>
               <span class="rounded-xs border border-emerald-200 bg-emerald-50 px-2 py-0.5 font-medium text-emerald-800">
-                +{{ chunks[stage.stageNumber].elapsedMs }} ms
+                +{{ chunks[stage.stageNumber]?.elapsedMs }} ms
               </span>
             </div>
           </div>
 
           <dl class="mt-4 mb-0 grid gap-3 sm:grid-cols-3">
             <div
-              v-for="row in chunks[stage.stageNumber].rows"
+              v-for="row in chunks[stage.stageNumber]?.rows ?? []"
               :key="row.label"
             >
               <dt class="text-[11px] uppercase tracking-wider text-[var(--ink-muted)]">
-                {{ row.label }}
+                {{ translateRowLabel(row.label) }}
               </dt>
               <dd class="m-0 mt-1 font-mono text-xs font-medium text-[var(--ink)]">
-                {{ row.value }}
+                {{ translateRowValue(row.value) }}
               </dd>
             </div>
           </dl>
@@ -179,11 +217,11 @@ onUnmounted(() => {
                 {{ stage.stageNumber }}
               </span>
               <span class="text-sm font-medium text-[var(--ink-secondary)]">
-                {{ stage.title }}
+                {{ t(stage.titleKey) }}
               </span>
             </div>
             <span class="font-mono text-xs text-[var(--ink-muted)]">
-              Waiting for chunk (~{{ stage.expectedMs }} ms)...
+              {{ t("streaming.waiting", { ms: stage.expectedMs }) }}
             </span>
           </div>
           <div class="mt-2 grid gap-3 sm:grid-cols-3">

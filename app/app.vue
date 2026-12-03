@@ -7,6 +7,7 @@ const navItems = [
   { to: "/isr", label: "ISR" },
   { to: "/ssr", label: "SSR" },
   { to: "/streaming", label: "Streaming" },
+  { to: "/image", label: "Image" },
   { to: "/api-demo", label: "API" },
   { to: "/csr", label: "CSR / Cookie" },
 ];

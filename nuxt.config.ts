@@ -2,6 +2,10 @@ export default defineNuxtConfig({
   compatibilityDate: "2026-01-01",
   telemetry: false,
   devtools: { enabled: false },
+  modules: ["@nuxt/image"],
+  image: {
+    domains: ["zos.alipayobjects.com"],
+  },
   css: ["~/assets/css/main.css"],
   postcss: {
     plugins: {
@@ -14,6 +18,7 @@ export default defineNuxtConfig({
     "/isr": { isr: 10 },
     "/ssr": { ssr: true },
     "/streaming": { ssr: true },
+    "/image": { ssr: true },
     "/csr": { ssr: false },
     "/api/**": {
       headers: {

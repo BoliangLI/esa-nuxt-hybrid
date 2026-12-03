@@ -41,6 +41,14 @@ const routes = [
       "Immediate SSR shell paired with a live staggered ReadableStream from Nitro.",
   },
   {
+    path: "/image",
+    mode: "Image",
+    badgeClass: "bg-sky-50 text-sky-800 border-sky-200",
+    directive: "@nuxt/image (/_ipx)",
+    summary:
+      "Tests WebP resizing and quality optimization for remote URLs, static imports, and public paths.",
+  },
+  {
     path: "/api-demo",
     mode: "API Routes",
     badgeClass: "bg-zinc-100 text-zinc-800 border-zinc-200",

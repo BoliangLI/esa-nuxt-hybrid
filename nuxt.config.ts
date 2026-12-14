@@ -15,7 +15,12 @@ export default defineNuxtConfig({
   routeRules: {
     "/": { prerender: true },
     "/ssg": { prerender: true },
-    "/isr": { isr: 10 },
+    "/isr": {
+      isr: 10,
+      headers: {
+        "Cache-Tag": "isr-demo",
+      },
+    },
     "/ssr": { ssr: true },
     "/streaming": { ssr: true },
     "/image": { ssr: true },

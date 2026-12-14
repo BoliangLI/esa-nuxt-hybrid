@@ -23,38 +23,22 @@ const navItems: Array<{ to: string; labelKey: MessageKey }> = [
 <template>
   <div class="min-h-screen flex flex-col">
     <header class="sticky top-0 z-30 border-b border-[var(--border)] bg-[var(--bg)]/95 backdrop-blur-xs">
-      <div class="mx-auto flex h-14 max-w-5xl items-center justify-between gap-4 px-5 sm:px-8">
-        <div class="flex items-center gap-3 min-w-0 shrink-0">
-          <NuxtLink
-            to="/"
-            class="flex items-center gap-2.5 text-sm font-semibold tracking-tight text-[var(--ink)] no-underline"
-          >
-            <span class="inline-flex h-6 w-6 items-center justify-center rounded-sm bg-[var(--ink)] font-mono text-[11px] font-bold text-white">
-              ESA
-            </span>
-            <span class="truncate">{{ t("app.brand") }}</span>
-          </NuxtLink>
-          <span class="hidden whitespace-nowrap rounded-sm border border-[var(--border)] bg-[var(--surface)] px-1.5 py-0.5 font-mono text-[11px] text-[var(--ink-muted)] md:inline-block">
-            Nuxt 4.7
-          </span>
-        </div>
-
-        <div class="flex min-w-0 items-center gap-2.5">
-          <nav :aria-label="t('app.nav.ariaLabel')" class="flex items-center gap-1 overflow-x-auto">
+      <div class="mx-auto max-w-5xl px-5 sm:px-8">
+        <div class="flex h-11 items-center justify-between gap-4">
+          <div class="flex min-w-0 items-center gap-2.5">
             <NuxtLink
-              v-for="item in navItems"
-              :key="item.to"
-              :to="item.to"
-              class="whitespace-nowrap rounded-sm px-2.5 py-1.5 text-xs font-medium no-underline transition-colors"
-              :class="
-                route.path === item.to
-                  ? 'bg-[var(--ink)] text-white'
-                  : 'text-[var(--ink-secondary)] hover:bg-[var(--surface-subtle)] hover:text-[var(--ink)]'
-              "
+              to="/"
+              class="flex shrink-0 items-center gap-2 text-sm font-semibold tracking-tight text-[var(--ink)] no-underline"
             >
-              {{ t(item.labelKey) }}
+              <span class="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-sm bg-[var(--ink)] font-mono text-[10px] font-bold text-white">
+                ESA
+              </span>
+              <span class="whitespace-nowrap">{{ t("app.brand") }}</span>
             </NuxtLink>
-          </nav>
+            <span class="hidden whitespace-nowrap rounded-sm border border-[var(--border)] bg-[var(--surface)] px-1.5 py-0.5 font-mono text-[11px] leading-none text-[var(--ink-muted)] sm:inline-block">
+              Nuxt 4.7
+            </span>
+          </div>
 
           <div
             role="group"
@@ -89,6 +73,22 @@ const navItems: Array<{ to: string; labelKey: MessageKey }> = [
             </button>
           </div>
         </div>
+
+        <nav :aria-label="t('app.nav.ariaLabel')" class="flex flex-wrap items-center gap-1 border-t border-[var(--border)]/60 py-1.5">
+          <NuxtLink
+            v-for="item in navItems"
+            :key="item.to"
+            :to="item.to"
+            class="whitespace-nowrap rounded-sm px-2 py-1 text-xs font-medium no-underline transition-colors"
+            :class="
+              route.path === item.to
+                ? 'bg-[var(--ink)] text-white'
+                : 'text-[var(--ink-secondary)] hover:bg-[var(--surface-subtle)] hover:text-[var(--ink)]'
+            "
+          >
+            {{ t(item.labelKey) }}
+          </NuxtLink>
+        </nav>
       </div>
     </header>
 

@@ -33,7 +33,11 @@ const { data } = await useAsyncData("isr-snapshot", async () => {
       </p>
     </header>
 
-    <section class="grid gap-4 sm:grid-cols-3">
+    <section
+      class="grid gap-4 sm:grid-cols-3"
+      :data-isr-generated-at="data?.generatedAt"
+      :data-isr-generation-id="data?.generationId"
+    >
       <div class="rounded-sm border border-[var(--border)] bg-[var(--surface)] p-4">
         <div class="text-[11px] uppercase tracking-wider text-[var(--ink-muted)]">
           {{ t("isr.card.cachedSnapshot") }}
@@ -65,6 +69,8 @@ const { data } = await useAsyncData("isr-snapshot", async () => {
       :generated-at="data.generatedAt"
       :revalidate-seconds="10"
     />
+
+    <IsrHeadersInspector />
 
     <section class="rounded-sm border border-[var(--border)] bg-[var(--surface)] p-5">
       <h2 class="m-0 text-xs font-semibold uppercase tracking-wider text-[var(--ink-muted)]">

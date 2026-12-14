@@ -1,6 +1,6 @@
 # ESA Nuxt Hybrid Rendering Template
 
-A hybrid rendering reference template built with Nuxt 4 and Nitro `routeRules` for Alibaba Cloud ESA Pages.
+A hybrid rendering reference template built with Nuxt 4 and Nitro `routeRules` for Alibaba Cloud ESA Pages (zero-config via `esa-pcg-cli`).
 
 ## Routes Included
 
@@ -8,9 +8,10 @@ A hybrid rendering reference template built with Nuxt 4 and Nitro `routeRules` f
 | --- | --- | --- |
 | `/` | SSG | `routeRules: { '/': { prerender: true } }` |
 | `/ssg` | SSG | `routeRules: { '/ssg': { prerender: true } }` |
-| `/isr` | ISR | `routeRules: { '/isr': { isr: 10 } }` (time-based revalidation) |
+| `/isr` | ISR | `routeRules: { '/isr': { isr: 10, headers: { 'Cache-Tag': 'isr-demo' } } }` (time-based revalidation) |
 | `/ssr` | SSR | `routeRules: { '/ssr': { ssr: true } }` with `useRequestHeaders()` |
 | `/streaming` | Streaming | Immediate SSR shell paired with Nitro `sendStream` NDJSON endpoint (`/api/stream`) |
+| `/image` | Image | `@nuxt/image` (`/_ipx`) proxied to ESA PCG image optimization |
 | `/api-demo` | API Routes | Interactive workbench for `GET /api/time` and `POST /api/echo` |
 | `/csr` | CSR + Cookie | `routeRules: { '/csr': { ssr: false } }` with reactive `useCookie` persistence |
 
@@ -23,9 +24,9 @@ npm ci
 npm run dev
 ```
 
-## Production Build & Local Preview
+## ESA PCG Build & Local Preview (Zero-Config)
 
 ```bash
-npm run build
-npm run preview
+npx pcg build --framework nuxt
+npx pcg serve --port 3000
 ```
